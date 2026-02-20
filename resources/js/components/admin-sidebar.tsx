@@ -1,22 +1,11 @@
-
 import { Link, usePage } from '@inertiajs/react';
 import { LayoutDashboard, Trophy, Users, Zap, Settings } from 'lucide-react';
-import {
-    Sidebar,
-    SidebarContent,
-    SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
-    SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-} from '@/components/ui/sidebar';
+import { cn } from '@/lib/utils';
 
 export function AdminSidebar() {
     const { url } = usePage();
 
-    const isActive = (path: string) => url.startsWith(path);
+    const isActive = (path: string) => url === path || url.startsWith(path + '/');
 
     const menuItems = [
         {
@@ -47,35 +36,37 @@ export function AdminSidebar() {
     ];
 
     return (
-        <Sidebar>
-            <SidebarHeader className="border-b">
-                <h2 className="text-lg font-bold">Admin</h2>
-            </SidebarHeader>
-            <SidebarContent>
-                <SidebarGroup>
-                    <SidebarGroupLabel>Menu</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            {menuItems.map((item) => {
-                                const Icon = item.icon;
-                                return (
-                                    <SidebarMenuItem key={item.href}>
-                                        <SidebarMenuButton
-                                            asChild
-                                            isActive={isActive(item.href)}
-                                        >
-                                            <Link href={item.href}>
-                                                <Icon className="h-4 w-4" />
-                                                <span>{item.label}</span>
-                                            </Link>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                );
-                            })}
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
-            </SidebarContent>
-        </Sidebar>
+        <aside className="w-64 bg-slate-900 text-white min-h-screen flex flex-col">
+            <div className="border-b border-slate-700 p-4">
+                <h2 className="text-xl font-bold">Admin</h2>
+            </div>
+            <nav className="flex-1 p-4">
+                <div className="mb-4">
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Menu</p>
+                    <ul className="space-y-2">
+                        {menuItems.map((item) => {
+                            const Icon = item.icon;
+                            const active = isActive(item.href);
+                            return (
+                                <li key={item.href}>
+                                    <Link
+                                        href={item.href}
+                                        className={cn(
+                                            'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors',
+                                            active
+                                                ? 'bg-blue-600 text-white'
+                                                : 'text-slate-300 hover:bg-slate-800'
+                                        )}
+                                    >
+                                        <Icon className="h-5 w-5 flex-shrink-0" />
+                                        <span className="text-sm font-medium">{item.label}</span>
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+            </nav>
+        </aside>
     );
 }
