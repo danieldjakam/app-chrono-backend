@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\PointSystemController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\TeamController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,11 +12,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Dashboard
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Teams management
-    Route::resource('teams', TeamController::class);
-
-    // Players management
-    Route::resource('players', PlayerController::class);
+    // Profile management
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('profile/update', [ProfileController::class, 'updateProfile'])->name('profile.update');
+    Route::post('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
     // Matches management
     Route::resource('matches', MatchController::class);
