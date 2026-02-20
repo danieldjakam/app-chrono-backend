@@ -35,7 +35,6 @@ class TeamController
         $validated = $request->validate([
             'nom' => 'required|string|max:255|unique:teams',
             'code' => 'required|string|max:10|unique:teams',
-            'logo' => 'nullable|image|max:2048',
             'description' => 'nullable|string',
             'priorite' => 'integer|min:0|max:10',
         ]);

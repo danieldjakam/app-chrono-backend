@@ -10,19 +10,28 @@ use Inertia\Response;
 class PointSystemController
 {
     /**
-     * Show the point system configuration.
+     * Display the point system configuration.
      */
     public function index(): Response
     {
+        $pointSystem = PointSystem::firstOrCreate(
+            [],
+            [
+                'points_vote_equipe' => 10,
+                'points_homme_match' => 5,
+                'points_vainqueur_tournoi' => 50,
+            ]
+        );
+
         return Inertia::render('Admin/PointSystem/Index', [
-            'pointSystem' => PointSystem::current(),
+            'pointSystem' => $pointSystem,
         ]);
     }
 
     /**
      * Update the point system configuration.
      */
-    public function update(Request $request)
+    public function update(Request $request, PointSystem $pointSystem)
     {
         $validated = $request->validate([
             'points_vote_equipe' => 'required|integer|min:0',
@@ -31,7 +40,6 @@ class PointSystemController
             'description' => 'nullable|string',
         ]);
 
-        $pointSystem = PointSystem::current();
         $pointSystem->update($validated);
 
         return redirect()->route('admin.point-system.index')

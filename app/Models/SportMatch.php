@@ -60,6 +60,14 @@ class SportMatch extends Model
     }
 
     /**
+     * Get all player match records.
+     */
+    public function playerMatches(): HasMany
+    {
+        return $this->hasMany(PlayerMatch::class, 'match_id');
+    }
+
+    /**
      * Get all votes for this match.
      */
     public function votes(): HasMany

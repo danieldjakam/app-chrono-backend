@@ -22,7 +22,7 @@ class PlayerController
         }
 
         return Inertia::render('Admin/Players/Index', [
-            'players' => $query->paginate(50),
+            'players' => $query->get(),
             'teams' => Team::all(),
             'selectedTeam' => $request->get('team_id'),
         ]);

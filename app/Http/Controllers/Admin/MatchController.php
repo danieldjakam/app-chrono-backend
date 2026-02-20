@@ -18,7 +18,7 @@ class MatchController
         return Inertia::render('Admin/Matches/Index', [
             'matches' => SportMatch::with(['team1', 'team2'])
                 ->orderBy('date_match', 'desc')
-                ->paginate(20),
+                ->get(),
         ]);
     }
 
@@ -40,8 +40,11 @@ class MatchController
         $validated = $request->validate([
             'team_1_id' => 'required|exists:teams,id',
             'team_2_id' => 'required|exists:teams,id|different:team_1_id',
-            'date_match' => 'required|date|after_or_equal:now',
+            'date_match' => 'required|date',
             'lieu' => 'nullable|string|max:255',
+            'statut' => 'required|in:planifie,en_cours,termine',
+            'score_team_1' => 'nullable|integer|min:0',
+            'score_team_2' => 'nullable|integer|min:0',
             'notes' => 'nullable|string',
         ]);
 
@@ -57,7 +60,7 @@ class MatchController
     public function edit(SportMatch $match): Response
     {
         return Inertia::render('Admin/Matches/Edit', [
-            'match' => $match->load(['team1', 'team2', 'players']),
+            'match' => $match->load(['team1', 'team2']),
             'teams' => Team::all(),
         ]);
     }
@@ -75,7 +78,6 @@ class MatchController
             'statut' => 'in:planifie,en_cours,termine',
             'score_team_1' => 'nullable|integer|min:0',
             'score_team_2' => 'nullable|integer|min:0',
-            'compo_publique' => 'boolean',
             'notes' => 'nullable|string',
         ]);
 
@@ -102,13 +104,7 @@ class MatchController
     public function editComposition(SportMatch $match): Response
     {
         return Inertia::render('Admin/Matches/Composition', [
-            'match' => $match->load(['team1', 'team2', 'players']),
-            'team1Players' => $match->team1->players()->with(['matches' => function ($q) use ($match) {
-                $q->where('match_id', $match->id);
-            }])->get(),
-            'team2Players' => $match->team2->players()->with(['matches' => function ($q) use ($match) {
-                $q->where('match_id', $match->id);
-            }])->get(),
+            'match' => $match->load(['team1.players', 'team2.players', 'playerMatches']),
         ]);
     }
 
@@ -120,20 +116,20 @@ class MatchController
         $validated = $request->validate([
             'compositions' => 'required|array',
             'compositions.*.player_id' => 'required|exists:players,id',
-            'compositions.*.poste' => 'required|in:gardien,defenseur,milieu,attaquant,entraineur',
-            'compositions.*.titulaire' => 'required|boolean',
+            'compositions.*.poste' => 'required|string',
+            'compositions.*.titulaire' => 'boolean',
+            'compositions.*.minutes' => 'nullable|integer|min:0|max:120',
         ]);
 
+        // Delete existing compositions for this match
+        $match->playerMatches()->delete();
+
+        // Create new compositions
         foreach ($validated['compositions'] as $composition) {
-            $match->players()->syncWithoutDetaching([
-                $composition['player_id'] => [
-                    'poste' => $composition['poste'],
-                    'titulaire' => $composition['titulaire'],
-                ],
-            ]);
+            $match->playerMatches()->create($composition);
         }
 
-        return redirect()->route('admin.matches.index')
+        return redirect()->route('admin.matches.edit', $match)
             ->with('success', 'Composition saved successfully');
     }
 }
