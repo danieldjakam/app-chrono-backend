@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
             'telephone' => '0612345678',
             'role' => 'admin',
+            'password' => \Illuminate\Support\Facades\Hash::make('password'),
         ]);
 
         User::factory(10)->create();

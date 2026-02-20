@@ -45,7 +45,7 @@ class MatchController
             'notes' => 'nullable|string',
         ]);
 
-        Match::create($validated);
+        SportMatch::create($validated);
 
         return redirect()->route('admin.matches.index')
             ->with('success', 'Match created successfully');
