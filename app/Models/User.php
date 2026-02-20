@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -19,9 +19,16 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'prenom',
+        'nom',
         'email',
+        'telephone',
         'password',
+        'role',
+        'sexe',
+        'date_naissance',
+        'indicatif_pays',
+        'points',
     ];
 
     /**
@@ -47,6 +54,24 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'date_naissance' => 'date',
         ];
     }
+
+    /**
+     * Get all votes for matches by this user.
+     */
+    public function votesMatch(): HasMany
+    {
+        return $this->hasMany(VoteMatch::class);
+    }
+
+    /**
+     * Get all tournament votes by this user.
+     */
+    public function votesTournament(): HasMany
+    {
+        return $this->hasMany(VoteTournament::class);
+    }
 }
+

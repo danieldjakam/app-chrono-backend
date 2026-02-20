@@ -1,0 +1,24 @@
+<?php
+
+use App\Http\Controllers\Admin\MatchController;
+use App\Http\Controllers\Admin\PlayerController;
+use App\Http\Controllers\Admin\PointSystemController;
+use App\Http\Controllers\Admin\TeamController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    
+    // Teams management
+    Route::resource('teams', TeamController::class);
+
+    // Players management
+    Route::resource('players', PlayerController::class);
+
+    // Matches management
+    Route::resource('matches', MatchController::class);
+    Route::get('matches/{match}/composition', [MatchController::class, 'editComposition'])->name('matches.composition');
+    Route::post('matches/{match}/composition', [MatchController::class, 'saveComposition'])->name('matches.save-composition');
+
+    // Point system configuration
+    Route::resource('point-system', PointSystemController::class)->only('index', 'update');
+});
