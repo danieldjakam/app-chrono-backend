@@ -21,10 +21,14 @@ class PlayerController
             $query->where('team_id', $request->team_id);
         }
 
+        $players = $query->orderBy('nom')->orderBy('prenom')->get();
+        $teams = Team::orderBy('nom')->get();
+
         return Inertia::render('Admin/Players/Index', [
-            'players' => $query->get(),
-            'teams' => Team::all(),
-            'selectedTeam' => $request->get('team_id'),
+            'players' => $players,
+            'teams' => $teams,
+            'selectedTeam' => $request->integer('team_id'),
+            'success' => session('success'),
         ]);
     }
 
@@ -33,8 +37,8 @@ class PlayerController
      */
     public function create(): Response
     {
-        return Inertia::render('Admin/Players/Create', [
-            'teams' => Team::all(),
+        return Inertia::render('Admin/Players/PlayerForm', [
+            'teams' => Team::orderBy('nom')->get(),
         ]);
     }
 
@@ -47,7 +51,7 @@ class PlayerController
             'team_id' => 'required|exists:teams,id',
             'prenom' => 'required|string|max:255',
             'nom' => 'required|string|max:255',
-            'numero' => 'required|integer|min:1|max:99',
+            'numero' => 'nullable|integer|min:1|max:99',
             'date_naissance' => 'nullable|date',
             'nationalite' => 'nullable|string|max:255',
             'bio' => 'nullable|string',
@@ -56,7 +60,7 @@ class PlayerController
         Player::create($validated);
 
         return redirect()->route('admin.players.index')
-            ->with('success', 'Player created successfully');
+            ->with('success', 'Joueur créé avec succès');
     }
 
     /**
@@ -64,9 +68,9 @@ class PlayerController
      */
     public function edit(Player $player): Response
     {
-        return Inertia::render('Admin/Players/Edit', [
+        return Inertia::render('Admin/Players/PlayerForm', [
             'player' => $player->load('team'),
-            'teams' => Team::all(),
+            'teams' => Team::orderBy('nom')->get(),
         ]);
     }
 
@@ -79,7 +83,7 @@ class PlayerController
             'team_id' => 'required|exists:teams,id',
             'prenom' => 'required|string|max:255',
             'nom' => 'required|string|max:255',
-            'numero' => 'required|integer|min:1|max:99',
+            'numero' => 'nullable|integer|min:1|max:99',
             'date_naissance' => 'nullable|date',
             'nationalite' => 'nullable|string|max:255',
             'bio' => 'nullable|string',
@@ -88,7 +92,7 @@ class PlayerController
         $player->update($validated);
 
         return redirect()->route('admin.players.index')
-            ->with('success', 'Player updated successfully');
+            ->with('success', 'Joueur mis à jour avec succès');
     }
 
     /**
@@ -96,9 +100,14 @@ class PlayerController
      */
     public function destroy(Player $player)
     {
-        $player->delete();
+        try {
+            $player->delete();
 
-        return redirect()->route('admin.players.index')
-            ->with('success', 'Player deleted successfully');
+            return redirect()->route('admin.players.index')
+                ->with('success', 'Joueur supprimé avec succès');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.players.index')
+                ->with('error', 'Impossible de supprimer ce joueur. Il est peut-être associé à des matchs.');
+        }
     }
 }

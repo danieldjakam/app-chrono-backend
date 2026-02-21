@@ -17,6 +17,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('profile/update', [ProfileController::class, 'updateProfile'])->name('profile.update');
     Route::post('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
+    // Teams management
+    Route::resource('teams', TeamController::class);
+
+    // Players management
+    Route::resource('players', PlayerController::class);
+
     // Matches management
     Route::resource('matches', MatchController::class);
     Route::get('matches/{match}/composition', [MatchController::class, 'editComposition'])->name('matches.composition');

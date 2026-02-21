@@ -3,8 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AdminLayout from '@/layouts/admin-layout';
-import { Save, Lock } from 'lucide-react';
+import { Save, Lock, Moon, Sun, Monitor } from 'lucide-react';
 import { useState } from 'react';
+import { useTheme } from '@/hooks/use-theme';
 
 interface User {
     id: number;
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export default function ProfilePage({ user }: Props) {
+    const { appearance, setAppearance } = useTheme();
     const [showPasswordForm, setShowPasswordForm] = useState(false);
 
     const profileForm = useForm({
@@ -50,13 +52,57 @@ export default function ProfilePage({ user }: Props) {
         });
     };
 
+    const themeOptions = [
+        { value: 'light', label: 'Clair', icon: Sun },
+        { value: 'dark', label: 'Sombre', icon: Moon },
+        { value: 'system', label: 'Système', icon: Monitor },
+    ] as const;
+
     return (
         <AdminLayout title="Mon Profil" description="Gérez vos informations personnelles">
-            <Head title="Profile" />
+            <Head title="Profil" />
 
             <div className="max-w-2xl">
+                {/* Theme Section */}
+                <div className="bg-white dark:bg-gray-900 rounded-lg border p-6 mb-6">
+                    <h2 className="text-xl font-semibold mb-6">Apparence</h2>
+                    
+                    <div className="space-y-4">
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Choisissez le thème de l'application
+                        </p>
+                        
+                        <div className="grid grid-cols-3 gap-3">
+                            {themeOptions.map(({ value, label, icon: Icon }) => (
+                                <button
+                                    key={value}
+                                    onClick={() => setAppearance(value)}
+                                    className={`flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all ${
+                                        appearance === value
+                                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                                    }`}
+                                >
+                                    <Icon className={`w-6 h-6 ${
+                                        appearance === value
+                                            ? 'text-blue-500'
+                                            : 'text-gray-500'
+                                    }`} />
+                                    <span className={`text-sm font-medium ${
+                                        appearance === value
+                                            ? 'text-blue-700 dark:text-blue-300'
+                                            : 'text-gray-700 dark:text-gray-300'
+                                    }`}>
+                                        {label}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
                 {/* Profile Section */}
-                <div className="bg-white rounded-lg border p-6 mb-6">
+                <div className="bg-white dark:bg-gray-900 rounded-lg border p-6 mb-6">
                     <h2 className="text-xl font-semibold mb-6">Informations Personnelles</h2>
 
                     <form onSubmit={handleProfileSubmit} className="space-y-4">
@@ -101,7 +147,7 @@ export default function ProfilePage({ user }: Props) {
                             <Input
                                 value={user.email}
                                 disabled
-                                className="bg-gray-100"
+                                className="bg-gray-100 dark:bg-gray-800"
                             />
                             <p className="text-xs text-gray-500">
                                 L'email ne peut pas être modifié
@@ -116,7 +162,7 @@ export default function ProfilePage({ user }: Props) {
                 </div>
 
                 {/* Password Section */}
-                <div className="bg-white rounded-lg border p-6">
+                <div className="bg-white dark:bg-gray-900 rounded-lg border p-6">
                     <h2 className="text-xl font-semibold mb-6">Sécurité</h2>
 
                     {!showPasswordForm ? (

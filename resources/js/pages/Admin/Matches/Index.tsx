@@ -1,5 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { Plus, Edit, Trash, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import AdminLayout from '@/layouts/admin-layout';
+import { formatDate } from '@/lib/utils';
 import {
     Table,
     TableBody,
@@ -8,9 +11,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import AdminLayout from '@/layouts/admin-layout';
-import { Plus, Edit, Trash, Eye } from 'lucide-react';
-import { formatDate } from '@/lib/utils';
 
 interface Match {
     id: number;

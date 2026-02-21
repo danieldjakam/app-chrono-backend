@@ -14,8 +14,21 @@ class TeamController
      */
     public function index(): Response
     {
+        $teams = Team::query()
+            ->withCount(['players', 'matchesAsTeam1', 'matchesAsTeam2'])
+            ->orderBy('priorite', 'desc')
+            ->orderBy('nom')
+            ->get()
+            ->map(function ($team) {
+                return [
+                    ...$team->toArray(),
+                    'matches_count' => $team->matches_as_team1_count + $team->matches_as_team2_count,
+                ];
+            });
+
         return Inertia::render('Admin/Teams/Index', [
-            'teams' => Team::all(),
+            'teams' => $teams,
+            'success' => session('success'),
         ]);
     }
 
@@ -35,6 +48,7 @@ class TeamController
         $validated = $request->validate([
             'nom' => 'required|string|max:255|unique:teams',
             'code' => 'required|string|max:10|unique:teams',
+            'logo' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'priorite' => 'integer|min:0|max:10',
         ]);
@@ -42,7 +56,7 @@ class TeamController
         Team::create($validated);
 
         return redirect()->route('admin.teams.index')
-            ->with('success', 'Team created successfully');
+            ->with('success', 'Équipe créée avec succès');
     }
 
     /**
@@ -63,6 +77,7 @@ class TeamController
         $validated = $request->validate([
             'nom' => 'required|string|max:255|unique:teams,nom,' . $team->id,
             'code' => 'required|string|max:10|unique:teams,code,' . $team->id,
+            'logo' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'priorite' => 'integer|min:0|max:10',
         ]);
@@ -70,7 +85,7 @@ class TeamController
         $team->update($validated);
 
         return redirect()->route('admin.teams.index')
-            ->with('success', 'Team updated successfully');
+            ->with('success', 'Équipe mise à jour avec succès');
     }
 
     /**
@@ -78,9 +93,14 @@ class TeamController
      */
     public function destroy(Team $team)
     {
-        $team->delete();
+        try {
+            $team->delete();
 
-        return redirect()->route('admin.teams.index')
-            ->with('success', 'Team deleted successfully');
+            return redirect()->route('admin.teams.index')
+                ->with('success', 'Équipe supprimée avec succès');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.teams.index')
+                ->with('error', 'Impossible de supprimer cette équipe. Elle est peut-être associée à des matchs ou des joueurs.');
+        }
     }
 }
