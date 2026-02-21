@@ -15,10 +15,50 @@ class MatchController
      */
     public function index(): Response
     {
+        $matches = SportMatch::with(['team1', 'team2', 'playerMatches'])
+            ->orderBy('date_match', 'desc')
+            ->get()
+            ->map(function ($match) {
+                return [
+                    ...$match->toArray(),
+                    'team1' => $match->team1,
+                    'team2' => $match->team2,
+                    'player_matches_count' => $match->playerMatches->count(),
+                ];
+            });
+
         return Inertia::render('Admin/Matches/Index', [
-            'matches' => SportMatch::with(['team1', 'team2'])
-                ->orderBy('date_match', 'desc')
-                ->get(),
+            'matches' => $matches,
+            'success' => session('success'),
+        ]);
+    }
+
+    /**
+     * Show detail page for a match with all management options.
+     */
+    public function detail(SportMatch $match): Response
+    {
+        $match->load(['team1.players', 'team2.players', 'playerMatches.player']);
+
+        return Inertia::render('Admin/Matches/MatchDetail', [
+            'match' => [
+                ...$match->toArray(),
+                'team1' => [
+                    ...$match->team1->toArray(),
+                    'players' => $match->team1->players->toArray(),
+                ],
+                'team2' => [
+                    ...$match->team2->toArray(),
+                    'players' => $match->team2->players->toArray(),
+                ],
+                'playerMatches' => $match->playerMatches->map(function ($pm) {
+                    return [
+                        ...$pm->toArray(),
+                        'player' => $pm->player ? $pm->player->toArray() : null,
+                    ];
+                })->toArray(),
+            ],
+            'success' => session('success'),
         ]);
     }
 
@@ -28,7 +68,7 @@ class MatchController
     public function create(): Response
     {
         return Inertia::render('Admin/Matches/Create', [
-            'teams' => Team::all(),
+            'teams' => Team::orderBy('nom')->get(),
         ]);
     }
 
@@ -51,7 +91,7 @@ class MatchController
         SportMatch::create($validated);
 
         return redirect()->route('admin.matches.index')
-            ->with('success', 'Match created successfully');
+            ->with('success', 'Match créé avec succès');
     }
 
     /**
@@ -61,7 +101,7 @@ class MatchController
     {
         return Inertia::render('Admin/Matches/Edit', [
             'match' => $match->load(['team1', 'team2']),
-            'teams' => Team::all(),
+            'teams' => Team::orderBy('nom')->get(),
         ]);
     }
 
@@ -78,13 +118,15 @@ class MatchController
             'statut' => 'in:planifie,en_cours,termine',
             'score_team_1' => 'nullable|integer|min:0',
             'score_team_2' => 'nullable|integer|min:0',
+            'homme_du_match_id' => 'nullable|exists:players,id',
+            'compo_publique' => 'boolean',
             'notes' => 'nullable|string',
         ]);
 
         $match->update($validated);
 
-        return redirect()->route('admin.matches.index')
-            ->with('success', 'Match updated successfully');
+        return redirect()->route('admin.matches.detail', $match)
+            ->with('success', 'Match mis à jour avec succès');
     }
 
     /**
@@ -92,20 +134,15 @@ class MatchController
      */
     public function destroy(SportMatch $match)
     {
-        $match->delete();
+        try {
+            $match->delete();
 
-        return redirect()->route('admin.matches.index')
-            ->with('success', 'Match deleted successfully');
-    }
-
-    /**
-     * Show composition editor for a match.
-     */
-    public function editComposition(SportMatch $match): Response
-    {
-        return Inertia::render('Admin/Matches/Composition', [
-            'match' => $match->load(['team1.players', 'team2.players', 'playerMatches']),
-        ]);
+            return redirect()->route('admin.matches.index')
+                ->with('success', 'Match supprimé avec succès');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.matches.index')
+                ->with('error', 'Impossible de supprimer ce match.');
+        }
     }
 
     /**
@@ -116,7 +153,7 @@ class MatchController
         $validated = $request->validate([
             'compositions' => 'required|array',
             'compositions.*.player_id' => 'required|exists:players,id',
-            'compositions.*.poste' => 'required|string',
+            'compositions.*.poste' => 'required|in:gardien,defenseur,milieu,attaquant',
             'compositions.*.titulaire' => 'boolean',
             'compositions.*.minutes' => 'nullable|integer|min:0|max:120',
         ]);
@@ -129,7 +166,7 @@ class MatchController
             $match->playerMatches()->create($composition);
         }
 
-        return redirect()->route('admin.matches.edit', $match)
-            ->with('success', 'Composition saved successfully');
+        return redirect()->route('admin.matches.detail', $match)
+            ->with('success', 'Composition enregistrée avec succès');
     }
 }

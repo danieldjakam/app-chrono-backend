@@ -25,8 +25,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Matches management
     Route::resource('matches', MatchController::class);
+    Route::get('matches/{match}/detail', [MatchController::class, 'detail'])->name('matches.detail');
+    Route::post('matches/{match}/composition', [MatchController::class, 'saveComposition'])->name('matches.save-composition');
     Route::get('matches/{match}/composition', [MatchController::class, 'editComposition'])->name('matches.composition');
-    Route::post('matches/composition', [MatchController::class, 'saveComposition'])->name('matches.save-composition');
 
     // Point system configuration
     Route::resource('point-system', PointSystemController::class)->only('index', 'update');
